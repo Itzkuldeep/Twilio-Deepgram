@@ -8,11 +8,18 @@ The Twilio-Deepgram project is designed to facilitate real-time communication be
 Twilio-Deepgram
 ├── config.py
 ├── server.py
-├── database
-│   ├── models.py
-│   ├── database.py
-│   └── utils.py
+├── database.sql
+├── deepgram_config.py
+├── Healthcare.py
+├── test_call.py
+├── test_to_speech.py
+├── prompts
+│   ├── system_prompt.txt
+│   └── test.txt
 ├── README.md
+├── requirements.txt
+├── .env
+├── .gitignore
 ```
 
 ## Files Description
@@ -23,14 +30,26 @@ This file contains configuration settings for the application, including databas
 ### server.py
 The main entry point of the application. It handles WebSocket connections and manages the interaction between Twilio and Deepgram services.
 
-### database/models.py
-Defines the data models for the application. It includes classes that represent the structure of the database tables for storing doctor and patient information.
+### database.sql
+SQL script to set up the initial database schema for storing doctor information.
 
-### database/database.py
-Manages the database connection and provides functions for interacting with the database, such as creating, reading, updating, and deleting records.
+### deepgram_config.py
+Contains configuration and function definitions for interacting with the Deepgram API.
 
-### database/utils.py
-Contains utility functions that assist with database operations, such as data validation, formatting, and other helper functions.
+### Healthcare.py
+Contains various functions for handling healthcare-related tasks, such as booking appointments and retrieving doctor availability.
+
+### test_call.py
+Script to test making a call using the Twilio API.
+
+### test_to_speech.py
+Script to test text-to-speech functionality using the Deepgram API.
+
+### prompts/system_prompt.txt
+Contains the system prompt used by the AI assistant.
+
+### prompts/test.txt
+Contains test prompt data for the AI assistant.
 
 ## Setup Instructions
 1. Clone the repository:
@@ -45,7 +64,18 @@ Contains utility functions that assist with database operations, such as data va
    ```
    pip install -r requirements.txt
    ```
-4. Set up your environment variables in a `.env` file based on the configuration in `config.py`.
+4. Set up your environment variables in a `.env` file based on the configuration in `config.py`. Example:
+   ```
+   DEEPGRAM_API_KEY=your_deepgram_api_key
+   TWILIO_ACCOUNT_SID=your_twilio_account_sid
+   TWILIO_AUTH_TOKEN=your_twilio_auth_token
+   TWILIO_PHONE_NUMBER=your_twilio_phone_number
+   ```
+
+5. Set up the database:
+   ```
+   mysql -u root -p < database.sql
+   ```
 
 ## Usage
 To start the server, run:
@@ -53,6 +83,12 @@ To start the server, run:
 python server.py
 ```
 The server will start listening for WebSocket connections on `localhost:5000`.
+
+After starting the server, run the following script to initiate a call to the given number:
+```
+python test_call.py
+```
+This will make a call to the specified number using the Twilio API.
 
 ## Contributing
 Contributions are welcome! Please submit a pull request or open an issue for any enhancements or bug fixes.
