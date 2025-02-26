@@ -28,6 +28,7 @@ def execute_query(query):
     finally:
         connection.close()
         print("MySQL connection is closed")
+
 def sts_connect():
     sts_ws = websockets.connect(
     "wss://agent.deepgram.com/agent", subprotocols=["token", os.getenv("DEEPGRAM_API_KEY")]
@@ -44,8 +45,6 @@ async def get_name(sts_ws,params,**extra):
     if name:
         await execute_query(f"INSERT INTO doctors (name) VALUES ('{name}')")
     return "done"
-
-
 
 
 async def twilio_handler(twilio_ws):
@@ -80,11 +79,11 @@ async def twilio_handler(twilio_ws):
                     if decoded.get('content',None):
                         if decoded['type'] == "ConversationText":
                             if decoded['role']=="user":
-                                print("user",decoded['content']) ## User recevive
+                                print("user -> ",decoded['content']) ## User recevive
 
 
                             elif decoded['role']=="assistant":
-                                print("bot",decoded['content']) ## Bot sent 
+                                print("bot -> ",decoded['content']) ## Bot sent 
 
                             
                         # with open('user_data.txt', 'a') as f:
@@ -116,25 +115,45 @@ async def twilio_handler(twilio_ws):
 
                                 # Special handling for functions that need websocket
                                 if function_name in deepgram_config.FUNCTION_MAP.keys():
-                                    result = await func(sts_ws, parameters)
-                                    print(function_name)
-                                    # if function_name == "book_appointment":
-                                    # Extract messages
-                                    inject_message = result["inject_message"]
-                                    function_response = result["function_response"]
+                                    # print("function received,",function_name)
+                                    if function_name == "book_appointment":
+                                        result = await func(parameters)
+                                        response = {
+                                            "type": "FunctionCallResponse",
+                                            "function_call_id": function_call_id,
+                                            "output": json.dumps(result)
+                                        }
+                                        await sts_ws.send(json.dumps(response))
+                                        continue
+                                    elif function_name == "cancel_bookings":
+                                        result = await func(parameters)
+                                        response = {
+                                            "type": "FunctionCallResponse",
+                                            "function_call_id": function_call_id,
+                                            "output": json.dumps(result)
+                                        }
+                                        await sts_ws.send(json.dumps(response))
+                                        continue
+                                    elif function_name == "agent_filer":
+                                        result = await func(parameters)
+                                        print(function_name)
+                                        # if function_name == "book_appointment":
+                                        # Extract messages
+                                        inject_message = result["inject_message"]
+                                        function_response = result["function_response"]
 
-                                    # First send the function response
-                                    response = {
-                                        "type": "FunctionCallResponse",
-                                        "function_call_id": function_call_id,
-                                        "output": json.dumps(function_response)
-                                    }
-                                    await sts_ws.send(json.dumps(response))
+                                        # First send the function response
+                                        response = {
+                                            "type": "FunctionCallResponse",
+                                            "function_call_id": function_call_id,
+                                            "output": json.dumps(function_response)
+                                        }
+                                        await sts_ws.send(json.dumps(response))
 
-                                    # Update the last function response time
-                                    # Then just inject the message and continue
-                                    await sts_ws.send(json.dumps(inject_message))
-                                    continue
+                                        # Update the last function response time
+                                        # Then just inject the message and continue
+                                        await sts_ws.send(json.dumps(inject_message))
+                                        continue
                                     """
                                     elif function_name == "end_call":
                                             # Extract messages

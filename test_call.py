@@ -11,7 +11,6 @@ client = Client(account_sid, auth_token)
 
 call = client.calls.create(
   url="https://handler.twilio.com/twiml/EH0d36635686b49a479cade8c0848a74d0",
-  # url="https://balanced-frequently-civet.ngrok-free.app/twilio",
   to="+916367533582",
   from_="+16813223778"
 )
